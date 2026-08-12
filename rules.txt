@@ -1,0 +1,35 @@
+Act as a Senior React Native Architect. We are building "Happiness Manager," a cross-platform (iOS/Android) mHealth application focused on mental health support, stress reduction, and goal tracking. 
+
+The application must strictly follow the "Offline-First" paradigm, ensuring absolute data privacy through local encryption, and utilize a "Low Cognitive Load UX" for users experiencing acute stress.
+
+# 1. Technology Stack
+* Framework: React Native with Expo (Managed Workflow, New Architecture enabled).
+* Language: TypeScript (strict mode).
+* Local Database: WatermelonDB with SQLite adapter.
+* Encryption: SQLCipher (AES-256) with encryption keys stored securely in iOS Keychain / Android Keystore (via expo-secure-store or react-native-keychain).
+* Animations & Gestures: react-native-reanimated (v3) and react-native-gesture-handler to ensure 60-120 FPS running on the Native UI thread (Worklets).
+* Navigation: React Navigation (Bottom Tabs + Native Stack).
+* UI/UX: Custom design system focusing on Low Cognitive Load (dark/muted pastel colors, minimum 48x48dp touch targets, clean typography, no harsh alerts).
+
+# 2. Database Schema (WatermelonDB)
+Generate the schema and models for the following entities:
+* Goal: id, title, description, timeframe (day/week/month/year), is_completed, created_at, deadline.
+* Habit: id, title, frequency, streak_count, created_at.
+* HabitLog: id, habit_id, date, is_completed.
+* EmotionLog: id, date, mood_level (1 to 5), triggers (string array/JSON), gratitude_note.
+
+# 3. Core Features to Implement
+* Dashboard (Focus Screen): Displays today's habits with a quick toggle (checkbox). Shows immediate daily goals.
+* Goal Decomposition Module: A screen to create and view goals categorized by timeframe (Daily, Weekly, Monthly, Yearly).
+* Emotion & Gratitude Tracker: A quick input screen to log mood (1-5 scale) using soft sliders or emojis, plus a text area for a daily gratitude journal.
+* Stress Relief Micro-exercises: An interactive screen featuring a "4-7-8" breathing exercise. This must use react-native-reanimated for a smooth scaling circle animation (Inhale, Hold, Exhale) and Expo Haptics for tactile feedback on phase changes.
+* On-Device Analytics: A simple statistical view showing the correlation between habit completion and average mood level, calculated entirely on-device without external API calls.
+
+# 4. Architecture & Coding Guidelines
+* Clean Architecture: Separate business logic (Models/Services) from UI components.
+* State Management: Use WatermelonDB's reactive wrappers (@withObservables) for global data state. Use React Context or Zustand only for UI-specific state (e.g., theme toggle).
+* Offline-First: Do not implement any REST/GraphQL external API fetching for core features. All reads/writes must go directly to the local WatermelonDB instance.
+* Security: Provide a robust utility function that checks if an encryption key exists in SecureStore; if not, generates a strong random key, stores it, and passes it to the WatermelonDB adapter.
+* UI Performance: Never use React Native's Animated API; strictly use Reanimated for any layout transitions or interactive elements to prevent JS thread blocking.
+
+Please acknowledge this architecture. When I ask you to build a specific feature or component, strictly adhere to these rules, use TypeScript, and provide complete, modular, and production-ready code.
