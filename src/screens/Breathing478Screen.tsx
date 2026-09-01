@@ -11,14 +11,20 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { palette, radii, spacing } from '../theme';
+import { useLanguage } from '../context/LanguageContext';
 
 const phases = [
-  { name: 'Inhale', duration: 4000 },
-  { name: 'Hold', duration: 7000 },
-  { name: 'Exhale', duration: 8000 },
+  { key: 'inhale', duration: 4000 },
+  { key: 'hold', duration: 7000 },
+  { key: 'exhale', duration: 8000 },
 ] as const;
 
-export default function BreathingExerciseScreen() {
+type Breathing478ScreenProps = {
+  navigation: { goBack: () => void };
+};
+
+export default function Breathing478Screen({ navigation }: Breathing478ScreenProps) {
+  const { t } = useLanguage();
   const [phaseIndex, setPhaseIndex] = useState(0);
   const [isRunning, setIsRunning] = useState(true);
   const phaseTimer = useRef<number | null>(null);
@@ -74,21 +80,30 @@ export default function BreathingExerciseScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.caption}>Stress relief</Text>
-      <Text style={styles.title}>4-7-8 Breathing</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('backExercises')}
+        hitSlop={8}
+        onPress={() => navigation.goBack()}
+        style={styles.backButton}
+      >
+        <Text style={styles.backButtonText}>{t('backExercises')}</Text>
+      </Pressable>
+      <Text style={styles.caption}>{t('stressRelief')}</Text>
+      <Text style={styles.title}>{t('breathing478')}</Text>
 
       <View style={styles.circleWrap}>
         <Animated.View style={[styles.circle, animatedStyle]}>
-          <Text style={styles.phaseText}>{currentPhase.name}</Text>
+          <Text style={styles.phaseText}>{t(currentPhase.key)}</Text>
         </Animated.View>
       </View>
 
       <Text style={styles.helperText}>
-        {isRunning ? 'Let your breath slow down and soften the body.' : 'Paused. Take one long inhale and continue when ready.'}
+        {isRunning ? t('breathingHelper') : t('breathingPaused')}
       </Text>
 
       <Pressable style={styles.primaryButton} onPress={toggleExercise}>
-        <Text style={styles.primaryButtonText}>{isRunning ? 'Pause' : 'Resume'}</Text>
+        <Text style={styles.primaryButtonText}>{isRunning ? t('pause') : t('resume')}</Text>
       </Pressable>
     </View>
   );
@@ -102,6 +117,18 @@ const styles = StyleSheet.create({
     paddingTop: 64,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  backButton: {
+    position: 'absolute',
+    top: 60,
+    left: spacing.lg,
+    minHeight: 48,
+    justifyContent: 'center',
+  },
+  backButtonText: {
+    color: palette.primary,
+    fontSize: 16,
+    fontWeight: '600',
   },
   caption: {
     color: palette.muted,

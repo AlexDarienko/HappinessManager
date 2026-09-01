@@ -1,35 +1,44 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator, NativeStackScreenProps } from '@react-navigation/native-stack';
+import { createNativeStackNavigator, NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Database } from '@nozbe/watermelondb';
 import { Platform } from 'react-native';
 import DashboardScreen from '../screens/DashboardScreen';
 import GoalsScreen from '../screens/GoalsScreen';
 import EmotionScreen from '../screens/EmotionScreen';
-import BreathingExerciseScreen from '../screens/BreathingExerciseScreen';
-import AnalyticsScreen from '../screens/AnalyticsScreen';
+import ExercisesScreen from '../screens/ExercisesScreen';
+import Breathing478Screen from '../screens/Breathing478Screen';
+import BoxBreathingScreen from '../screens/BoxBreathingScreen';
+import Grounding54321Screen from '../screens/Grounding54321Screen';
+import ProfileScreen from '../screens/ProfileScreen';
 import GoalDetailScreen, { GoalDetailParams } from '../screens/GoalDetailScreen';
 import HabitDetailScreen, { HabitDetailParams } from '../screens/HabitDetailScreen';
 import { palette } from '../theme';
+import { useLanguage } from '../context/LanguageContext';
 
 type TabParamList = {
   Focus: undefined;
   Goals: undefined;
   Mood: undefined;
-  Reset: undefined;
-  Insights: undefined;
+  Exercises: undefined;
+  Profile: undefined;
 };
 
 type RootStackParamList = {
   MainTabs: undefined;
   GoalDetail: GoalDetailParams;
   HabitDetail: HabitDetailParams;
+  Breathing478: undefined;
+  BoxBreathing: undefined;
+  Grounding54321: undefined;
 };
 
 const Tab = createBottomTabNavigator<TabParamList>();
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-function MainTabs({ database }: { database: Database }) {
+function MainTabs({ database, navigation }: { database: Database; navigation: NativeStackNavigationProp<RootStackParamList> }) {
+  const { t } = useLanguage();
   return (
     <Tab.Navigator
       screenOptions={{
@@ -48,33 +57,64 @@ function MainTabs({ database }: { database: Database }) {
     >
       <Tab.Screen
         name="Focus"
-        options={{ title: 'Focus' }}
+        options={{
+          title: t('focus'),
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? 'locate' : 'locate-outline'} color={color} size={size} />
+          ),
+        }}
       >
         {() => <DashboardScreen database={database} />}
       </Tab.Screen>
       <Tab.Screen
         name="Goals"
-        options={{ title: 'Goals' }}
+        options={{
+          title: t('goals'),
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? 'flag' : 'flag-outline'} color={color} size={size} />
+          ),
+        }}
       >
         {() => <GoalsScreen database={database} />}
       </Tab.Screen>
       <Tab.Screen
         name="Mood"
-        options={{ title: 'Mood' }}
+        options={{
+          title: t('mood'),
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? 'happy' : 'happy-outline'} color={color} size={size} />
+          ),
+        }}
       >
         {() => <EmotionScreen database={database} />}
       </Tab.Screen>
       <Tab.Screen
-        name="Reset"
-        options={{ title: 'Reset' }}
+        name="Exercises"
+        options={{
+          title: t('exercises'),
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? 'leaf' : 'leaf-outline'} color={color} size={size} />
+          ),
+        }}
       >
-        {() => <BreathingExerciseScreen />}
+        {() => (
+          <ExercisesScreen
+            onOpenBreathing478={() => navigation.navigate('Breathing478')}
+            onOpenBoxBreathing={() => navigation.navigate('BoxBreathing')}
+            onOpenGrounding54321={() => navigation.navigate('Grounding54321')}
+          />
+        )}
       </Tab.Screen>
       <Tab.Screen
-        name="Insights"
-        options={{ title: 'Insights' }}
+        name="Profile"
+        options={{
+          title: t('profile'),
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? 'person' : 'person-outline'} color={color} size={size} />
+          ),
+        }}
       >
-        {() => <AnalyticsScreen database={database} />}
+        {() => <ProfileScreen />}
       </Tab.Screen>
     </Tab.Navigator>
   );
@@ -93,10 +133,13 @@ export default function AppNavigator({ database }: { database: Database }) {
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="MainTabs">
-          {() => <MainTabs database={database} />}
+          {({ navigation }) => <MainTabs database={database} navigation={navigation} />}
         </Stack.Screen>
         <Stack.Screen name="GoalDetail" component={renderGoalDetail} />
         <Stack.Screen name="HabitDetail" component={renderHabitDetail} />
+        <Stack.Screen name="Breathing478" component={Breathing478Screen} />
+        <Stack.Screen name="BoxBreathing" component={BoxBreathingScreen} />
+        <Stack.Screen name="Grounding54321" component={Grounding54321Screen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

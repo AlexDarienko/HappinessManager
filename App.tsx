@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import AppNavigator from './src/navigation/AppNavigator';
 import { DatabaseProvider, useDatabase } from './src/context/DatabaseContext';
 import { ThemeProvider } from './src/context/ThemeContext';
+import { LanguageProvider } from './src/context/LanguageContext';
 import { palette } from './src/theme';
 
 function AppContent() {
@@ -38,9 +39,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <DatabaseProvider>
-          <AppContent />
-        </DatabaseProvider>
+        <LanguageProvider><DatabaseProvider><AppContent /></DatabaseProvider></LanguageProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );
